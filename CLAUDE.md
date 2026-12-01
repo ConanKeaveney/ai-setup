@@ -11,7 +11,6 @@
 - Before using a feature that spawns a large swarm of subagents on one keyword — ultracode, dynamic workflows — explain the tradeoffs and get explicit approval. Use ordinary delegation only when it meets the distinct-task rule above.
 - Start fresh context between unrelated tasks; preserve a concise handoff instead of repeatedly carrying long histories.
 - An agent already past about 150k tokens of context gets no further rounds: start a fresh agent with a concise handoff instead of resuming it.
-- Spawn routine agents on Sonnet: merges, docs, ops babysitting, and reviews of changes that touch no Rust. Keep Opus for Rust work, Rust reviews, the evaluator agent, and Explore and research agents.
 - Send one coordination update per changed outcome, blocker or decision; do not acknowledge acknowledgments, forward unchanged policy, or poll idle or blocked agents.
 - Bound tool output to the fields and lines needed; save large logs outside the conversation and read targeted excerpts.
 - Before saying a tool is unavailable, check the full tool registry, including lazy-loaded tools.
