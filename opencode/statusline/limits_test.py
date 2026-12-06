@@ -14,6 +14,17 @@ RENDERER = {"pct_color": lambda p: "", "R": ""}
 
 
 class LimitsTests(unittest.TestCase):
+    def test_claude_reads_only_the_all_models_week(self):
+        now = 1796565600
+        specific = "Current week (Fable): 34% used"
+        with self.assertRaises(ValueError):
+            limits.parse_claude_week(specific, now)
+        for clock in ("6pm", "5:59pm"):
+            output = f"{specific}\nCurrent week (all models): 47% used · resets Dec 8 at {clock} (Europe/Dublin)"
+            week = limits.parse_claude_week(output, now)["rate_limits"]["seven_day"]
+            self.assertEqual(week["used_percentage"], 47)
+            self.assertGreater(week["resets_at"], now)
+
     def test_valid_zero_without_reset_is_not_unknown(self):
         now = time.time()
         self.assertEqual(
