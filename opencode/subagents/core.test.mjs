@@ -7,7 +7,7 @@ const models = [{ providerID: "claude-agent", id: "opus", name: "Opus 5.5" }]
 test("shows model name, effort and running time for running children only", () => {
   const now = 1_000_000
   const out = rows({
-    now, models, parentID: "p",
+    now, models, parentID: "p", active: { a: { type: "running" }, c: { type: "running" } },
     sessions: [
       { id: "a", parentID: "p", agent: "general", title: "Audit", model: { providerID: "claude-agent", id: "opus", variant: "high" },
         time: { created: now - 125_000, busy: now - 1000, idle: now - 5000 } },
@@ -17,8 +17,16 @@ test("shows model name, effort and running time for running children only", () =
     ],
   })
   assert.deepEqual(out.map((r) => [r.id, r.active, r.model, r.effort, r.elapsed]), [
-    ["a", true, "Opus 5.5", "high", "2m 05s"],
+    ["a", true, "Opus 5.5", "high", "1s"],
   ])
+})
+
+test("keeps an idle child visible while its shell runs and removes it when the shell exits", () => {
+  const session = { id: "c", parentID: "p", time: { created: 1, busy: 20, idle: 30 } }
+  const job = { status: "running", metadata: { sessionID: "c" }, time: { started: 100 } }
+  const input = { sessions: [session], parentID: "p", now: 2100 }
+  assert.deepEqual(rows({ ...input, shells: [job] }).map(r => [r.id, r.active, r.elapsed]), [["c", false, "2s"]])
+  assert.deepEqual(rows({ ...input, shells: [{ ...job, status: "exited" }] }), [])
 })
 
 test("reads the session array from any client response shape", () => {

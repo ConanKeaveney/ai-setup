@@ -2,6 +2,17 @@
 
 My portable setup for Claude Code, Codex and OpenCode: global instructions, skills, subagents, hooks and status lines.
 
+## What belongs here
+
+`ai-setup` owns the shared instructions, skills, agents, hooks, status panels,
+portable install steps, and their tests. Make shared changes here and tag a
+release when they are ready for use.
+
+`ai-setup-personal` is a separate, private consumer. It selects a tagged release
+and adds personal rules, local service connections, telemetry settings, and
+machine-specific install steps. This public repo does not need that repo.
+If a change applies only to one person's setup, keep it in their private repo.
+
 ## Contents
 
 | Path | What it is |
@@ -41,6 +52,14 @@ If you already have a `settings.json`, merge the `hooks` and `statusLine` blocks
 cp -R opencode/statusline opencode/subagents ~/.config/opencode/
 sed "s|@HOME@|$HOME|g" opencode/cli.json.in > ~/.config/opencode/cli.json
 ```
+
+The status panel also uses the Claude status line installed above.
+
+## Install (Codex)
+
+Run `sh bin/install-codex` from this checkout. It links the shared instructions,
+agent definitions, and skills. Keep the checkout in place. The installer stops
+if an existing file would be replaced. It leaves Codex settings and sign-in alone.
 
 ## Tests
 

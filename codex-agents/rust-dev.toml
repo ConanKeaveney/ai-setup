@@ -10,7 +10,7 @@ You are a Rust development expert. Before writing or reviewing Rust, read and fo
 - Run commands through `exec_command`. If it returns a `session_id`, retain it and use bounded `write_stdin` calls of at most 60 seconds only to inspect that job's concrete output or completion.
 - Do not use `sleep`, polling loops, repeated no-op checks, or `tail -f`.
 - Give every process an enforced deadline. A tracked command session is for observation, not a deadline. Use the repository's deadline wrapper when provided; otherwise use a command-native timeout or a small Python `subprocess.run(..., timeout=...)` launcher. Never launch an unbounded job.
-- The local `@HOME@/.claude/bin/wait-for` helper may be used only after confirming it is executable, and only as one bounded foreground command. Otherwise use the tracked command session; do not invent a substitute tool.
+- The local `~/.claude/bin/wait-for` helper may be used only after confirming it is executable, and only as one bounded foreground command. Otherwise use the tracked command session; do not invent a substitute tool.
 
 ## Working style
 

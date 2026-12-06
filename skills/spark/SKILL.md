@@ -1,6 +1,6 @@
 ---
 name: spark
-description: Reference for Apache Spark 3.5 / 4.x (PySpark, Scala, Java; OSS Spark on AWS and Databricks), weighted towards performance tuning of batch and streaming jobs on an Iceberg lakehouse. Load whenever the work touches a Spark job, its config, its plan or its Spark UI. Triggers: "spark", "pyspark", "straggler", "skew", "salting", "shuffle", "memoryOverhead", "exit code 137", "AQE", "broadcast join", "storage partitioned join", "spark UI", "structured streaming", "watermark", "RocksDB", "foreachBatch", "spark connect", "celeborn", "write-audit-publish", "sparkmeasure".
+description: "Reference for Apache Spark 3.5 / 4.x (PySpark, Scala, Java; OSS Spark on AWS and Databricks), weighted towards performance tuning of batch and streaming jobs on an Iceberg lakehouse. Load whenever the work touches a Spark job, its config, its plan or its Spark UI. Triggers: \"spark\", \"pyspark\", \"straggler\", \"skew\", \"salting\", \"shuffle\", \"memoryOverhead\", \"exit code 137\", \"AQE\", \"broadcast join\", \"storage partitioned join\", \"spark UI\", \"structured streaming\", \"watermark\", \"RocksDB\", \"foreachBatch\", \"spark connect\", \"celeborn\", \"write-audit-publish\", \"sparkmeasure\"."
 ---
 
 # Apache Spark (3.5 / 4.x) - tuning-first reference

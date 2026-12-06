@@ -1,6 +1,6 @@
 ---
 name: pulsar
-description: Reference for Apache Pulsar (4.0 LTS and 4.2, with what changes in 5.0 LTS) for an engineer who already knows Kafka and SQS: Pulsar vs Kafka vs SQS, architecture, subscriptions, acks and redelivery, retention and backlog, tiered storage, geo-replication, Pulsar-to-lakehouse pipelines, and client gotchas. Load whenever work touches a Pulsar topic, subscription, client, namespace policy or cluster. Triggers: "pulsar", "bookkeeper", "bookie", "managed ledger", "namespace bundle", "key_shared", "backlog quota", "pulsar vs kafka", "pulsar functions", "geo-replication", "negative ack", "dead letter topic", "reconsumeLater", "deliverAfter", "KoP", "oxia", "pulsar-admin".
+description: "Reference for Apache Pulsar (4.0 LTS and 4.2, with what changes in 5.0 LTS) for an engineer who already knows Kafka and SQS: Pulsar vs Kafka vs SQS, architecture, subscriptions, acks and redelivery, retention and backlog, tiered storage, geo-replication, Pulsar-to-lakehouse pipelines, and client gotchas. Load whenever work touches a Pulsar topic, subscription, client, namespace policy or cluster. Triggers: \"pulsar\", \"bookkeeper\", \"bookie\", \"managed ledger\", \"namespace bundle\", \"key_shared\", \"backlog quota\", \"pulsar vs kafka\", \"pulsar functions\", \"geo-replication\", \"negative ack\", \"dead letter topic\", \"reconsumeLater\", \"deliverAfter\", \"KoP\", \"oxia\", \"pulsar-admin\"."
 ---
 
 # Apache Pulsar - reference for Kafka people

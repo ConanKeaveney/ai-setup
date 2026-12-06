@@ -19,9 +19,15 @@ export function sessionsFrom(response) {
   return Array.isArray(body) ? body : []
 }
 
-export function running(session) {
-  const t = session.time ?? {}
-  return Boolean(t.busy) && (!t.idle || t.busy > t.idle)
+export function payload(response) {
+  return response?.data?.data ?? response?.data ?? response
+}
+
+export function workingIDs(active, shells) {
+  return new Set([
+    ...Object.keys(active),
+    ...shells.filter((s) => s.status === "running").map((s) => s.metadata?.sessionID).filter(Boolean),
+  ])
 }
 
 export function shellRows({ shells = [], owners = {}, now, limit = 8 }) {
@@ -43,31 +49,31 @@ export function shellRows({ shells = [], owners = {}, now, limit = 8 }) {
     .slice(0, limit)
 }
 
-export function rows({ sessions = [], parentID, models = [], now, limit = 8 }) {
+export function rows({ sessions = [], parentID, models = [], active = {}, shells = [], now }) {
+  const working = workingIDs(active, shells)
   const name = (model) => {
     const found = models.find((m) => m.providerID === model?.providerID &&
       (m.id === model?.id || m.modelID === model?.id))
     return found?.name ?? model?.id ?? "?"
   }
   return sessions
-    .filter((s) => s.parentID === parentID)
+    .filter((s) => s.parentID === parentID && working.has(s.id))
     .map((s) => {
-      const active = running(s)
-      const start = s.time?.created ?? now
-      const end = active ? now : (s.time?.idle ?? s.time?.updated ?? now)
+      const running = Boolean(active[s.id])
+      const starts = shells.filter((x) => x.status === "running" && x.metadata?.sessionID === s.id)
+        .map((x) => x.time?.started).filter(Number.isFinite)
+      const start = running ? (s.time?.busy ?? now) : Math.min(now, ...starts)
       return {
         id: s.id,
-        active,
+        active: running,
         title: s.title ?? s.id,
         agent: s.agent ?? "agent",
         model: name(s.model),
         effort: s.model?.variant ?? "default",
-        elapsed: duration(end - start),
-        level: level(end - start),
+        elapsed: duration(now - start),
+        level: level(now - start),
         start,
       }
     })
-    .filter((r) => r.active)
     .sort((a, b) => b.start - a.start)
-    .slice(0, limit)
 }

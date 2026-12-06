@@ -1,7 +1,7 @@
 import { Plugin } from "@opencode/plugin/tui"
 import { Rpc } from "@opencode/plugin/rpc"
 import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js"
-import { rows, sessionsFrom, shellRows } from "./core.mjs"
+import { payload, rows, sessionsFrom, shellRows, workingIDs } from "./core.mjs"
 
 const Goal = Rpc.define({ id: "opencode.goal", methods: { get: {} } })
 
@@ -15,24 +15,32 @@ export default Plugin.define({
       const [children, setChildren] = createSignal<any[]>([])
       const [error, setError] = createSignal<string>()
       const [shells, setShells] = createSignal<any[]>([])
+      const [active, setActive] = createSignal({})
       const [goal, setGoal] = createSignal<{ objective: string; status: string }>()
       let closed = false
+      let generation = 0
       async function refresh() {
+        const request = ++generation
         const parentID = props.sessionID
         if (!parentID) return setChildren([])
         try {
-          const response = await (context.client as any).session.list({ parentID, limit: 20, order: "desc" })
-          if (!closed && parentID === props.sessionID) { setChildren(sessionsFrom(response)); setError(undefined) }
-        } catch (e) {
-          if (!closed) setError(String((e as Error)?.message ?? e).slice(0, 80))
-        }
-        try {
           const session = context.data.session.get(parentID)
           const location = session?.location ?? context.location ?? context.data.location.default()
-          const response = await (context.client as any).shell.list({ location })
-          if (!closed && parentID === props.sessionID) setShells(sessionsFrom(response))
-        } catch {
-          if (!closed) setShells([])
+          const client = context.client as any
+          const [current, jobs] = await Promise.all([client.session.active(), client.shell.list({ location })])
+          const live = payload(current)
+          const commands = sessionsFrom(jobs)
+          const ids = [...workingIDs(live, commands)].filter(id => id !== parentID)
+          const candidates = await Promise.all(ids.map(async id =>
+            context.data.session.get(id) ?? payload(await client.session.get({ sessionID: id }))))
+          if (!closed && request === generation && parentID === props.sessionID) {
+            setChildren(candidates.filter(s => s?.parentID === parentID))
+            setActive(live)
+            setShells(commands)
+            setError(undefined)
+          }
+        } catch (e) {
+          if (!closed && request === generation) setError(String((e as Error)?.message ?? e).slice(0, 80))
         }
         try {
           const current = await context.client.rpc(Goal).get({ sessionID: parentID }) as any
@@ -50,6 +58,7 @@ export default Plugin.define({
         const location = session?.location ?? context.location ?? context.data.location.default()
         return rows({
           sessions: children(),
+          active: active(), shells: shells(),
           parentID: props.sessionID,
           models: context.data.location.model.list(location) ?? [],
           now: now(),
@@ -75,7 +84,7 @@ export default Plugin.define({
           <For each={list()}>{(row: any) =>
             <box flexDirection="column">
               <text wrapMode="word" fg={row.active ? context.theme.text.base : muted()}>
-                {row.active ? "● " : "○ "}{row.agent}: {row.title}
+                {row.active ? "● " : "○ "}{row.agent}: {row.title}{row.active ? "" : " (background)"}
               </text>
               <text fg={muted()}>  {row.model} · {row.effort} · <span style={{ fg: timeColor[row.level as keyof typeof timeColor] ?? muted() }}>{row.level === "crit" ? <b>{row.elapsed}</b> : row.elapsed}</span></text>
             </box>
