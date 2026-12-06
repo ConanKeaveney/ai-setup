@@ -268,10 +268,29 @@ USAGE_MAX_AGE_S = 300
 USAGE_LOCK_S = 30
 
 
+def usage_windows(body: dict, reported_before: bool = False) -> dict:
+    """The usage reply in stdin shape; a window with no figure reads 0% only on a plan known to report figures."""
+    from datetime import datetime
+
+    keys = ("five_hour", "seven_day")
+    rl = {}
+    for key in keys:
+        w = body.get(key)
+        if not isinstance(w, dict) or not isinstance(w.get("utilization"), (int, float)):
+            continue
+        entry = {"used_percentage": float(w["utilization"])}
+        if w.get("resets_at"):
+            entry["resets_at"] = datetime.fromisoformat(w["resets_at"]).timestamp()
+        rl[key] = entry
+    if rl or reported_before:
+        for key in keys:
+            rl.setdefault(key, {"used_percentage": 0.0})
+    return rl
+
+
 def fetch_usage() -> None:
     """Child process: ask Anthropic for plan usage and cache it in stdin shape."""
     import urllib.request
-    from datetime import datetime
 
     try:
         raw = subprocess.run(
@@ -286,15 +305,7 @@ def fetch_usage() -> None:
         })
         with urllib.request.urlopen(req, timeout=10) as r:
             body = json.load(r)
-        rl = {}
-        for key in ("five_hour", "seven_day"):
-            w = body.get(key)
-            if not isinstance(w, dict) or not isinstance(w.get("utilization"), (int, float)):
-                continue
-            entry = {"used_percentage": float(w["utilization"])}
-            if w.get("resets_at"):
-                entry["resets_at"] = datetime.fromisoformat(w["resets_at"]).timestamp()
-            rl[key] = entry
+        rl = usage_windows(body, reported_before=bool(read_usage_cache()[0]))
         os.makedirs(os.path.dirname(USAGE_CACHE), exist_ok=True)
         tmp = f"{USAGE_CACHE}.{os.getpid()}"
         with open(tmp, "w") as f:
@@ -361,8 +372,6 @@ def rate_limit_segment(data: dict) -> tuple[str | None, str]:
         return None, "rate_limits absent from stdin (unknown, not 0%)"
 
     bits: list[str] = []
-    worst = -1.0
-    worst_reset = None
     seen: list[str] = []
     for key, label in (("five_hour", "5h"), ("seven_day", "7d")):
         w = rl.get(key)
@@ -374,18 +383,14 @@ def rate_limit_segment(data: dict) -> tuple[str | None, str]:
         p = float(raw)
         seen.append(label)
         bits.append(f"{pct_color(p)}{label} {p:.0f}%{R}")
-        if p > worst:
-            worst, worst_reset = p, w.get("resets_at")
+        if key == "seven_day" or p >= WARN_PCT:
+            left = until(w.get("resets_at"))
+            if left:
+                bits.append(f"{DIM}resets {left}{R}")
 
     if not bits:
         return None, "rate_limits present but no window carried a used_percentage"
 
-    # The reset clock only earns its width once a window is worth worrying
-    # about -- at that point "can I wait it out?" is the actual question.
-    if worst >= WARN_PCT:
-        left = until(worst_reset)
-        if left:
-            bits.append(f"{DIM}resets {left}{R}")
     return " ".join(bits), f"rate_limits present ({'+'.join(seen)})"
 
 
