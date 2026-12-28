@@ -6,11 +6,10 @@
 - Give subagents concise task briefs and necessary evidence instead of full conversation history; avoid duplicate investigation.
 - Default to economical reasoning; increase it for a concrete difficult investigation or review, then return to the default.
 - One agent per issue and one reviewer per pull request. Never bundle several issues or reviews into one agent; a bundled agent serialises them and reuses one working tree across branches.
-- Every agent prompt states the testing the change calls for: the tests that exercise the changed files, the author's negative controls, and fmt and clippy for the touched crates. No package-wide or workspace suite unless the user asks for one. A reviewer re-runs the author's controls, not the suite.
+- Every agent prompt states the testing the change calls for: the tests that exercise the changed files, the author's negative controls, and the project's formatter and linter for the touched code. No package-wide or workspace suite unless the user asks for one. A reviewer re-runs the author's controls, not the suite.
 - The harness's own concurrency setting is the authority on how many subagents may run at once. Do not restate a number here.
 - Before using a feature that spawns a large swarm of subagents on one keyword — ultracode, dynamic workflows — explain the tradeoffs and get explicit approval. Use ordinary delegation only when it meets the distinct-task rule above.
 - Start fresh context between unrelated tasks; preserve a concise handoff instead of repeatedly carrying long histories.
-- An agent already past about 150k tokens of context gets no further rounds: start a fresh agent with a concise handoff instead of resuming it.
 - Send one coordination update per changed outcome, blocker or decision; do not acknowledge acknowledgments, forward unchanged policy, or poll idle or blocked agents.
 - Bound tool output to the fields and lines needed; save large logs outside the conversation and read targeted excerpts.
 - Before saying a tool is unavailable, check the full tool registry, including lazy-loaded tools.
