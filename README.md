@@ -25,7 +25,7 @@ If a change applies only to one person's setup, keep it in their private repo.
 | `hooks/` | Claude Code hooks: block shell poll loops; hold answers to the Brief style unless depth is asked for |
 | `bin/wait-for` | Bounded wait for a log line or condition, used by the agents and hooks |
 | `statusline/` | Claude Code status line and subagent status line |
-| `opencode/` | OpenCode TUI plugins (status line, subagent panel) and a `cli.json` template |
+| `opencode/` | OpenCode TUI plugins (status line, subagent panel), slash commands (`/skill-doctor`, `/plugin-eval`) and a `cli.json` template |
 | `settings.json.in` | Claude Code settings template |
 
 ## Install (Claude Code)
@@ -49,7 +49,7 @@ If you already have a `settings.json`, merge the `hooks` and `statusLine` blocks
 ## Install (OpenCode)
 
 ```sh
-cp -R opencode/statusline opencode/subagents ~/.config/opencode/
+cp -R opencode/statusline opencode/subagents opencode/commands ~/.config/opencode/
 sed "s|@HOME@|$HOME|g" opencode/cli.json.in > ~/.config/opencode/cli.json
 ```
 
